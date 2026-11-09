@@ -1,0 +1,62 @@
+<section class="charts" [class.compact]="compact()" aria-label="Visualizaciones del conjunto de prueba">
+  <article class="panel chart-card">
+    <header><h2>Distribución de puntuaciones</h2><p>Frecuencia de las puntuaciones en el conjunto de prueba</p></header>
+    @let chart = histogram();
+    <svg class="histogram" viewBox="0 0 510 158" role="img"
+         [attr.aria-label]="'Histograma de ' + predictions().length + ' predicciones. Umbral ' + formatScore(threshold())">
+      @for (tick of chart.ticks; track tick.value) {
+        <line [attr.x1]="plotLeft" [attr.x2]="plotRight" [attr.y1]="tick.y" [attr.y2]="tick.y" class="grid-line" />
+        <text x="27" [attr.y]="tick.y + 3.5" text-anchor="end">{{ tick.value }}</text>
+      }
+      @for (bar of chart.bars; track bar.label) {
+        <g>
+          <title>{{ bar.label }} · {{ bar.normal }} normales, {{ bar.anomalous }} anómalas</title>
+          <rect [attr.x]="bar.x" [attr.y]="plotBottom - bar.normalHeight" [attr.width]="bar.width"
+                [attr.height]="bar.normalHeight" rx="3" class="normal-bar" />
+          <rect [attr.x]="bar.x" [attr.y]="plotBottom - bar.normalHeight - bar.anomalousHeight" [attr.width]="bar.width"
+                [attr.height]="bar.anomalousHeight" rx="3" class="anomalous-bar" />
+        </g>
+      }
+      <line [attr.x1]="chart.thresholdX" [attr.x2]="chart.thresholdX" y1="8" [attr.y2]="plotBottom" class="threshold-line" />
+      <line [attr.x1]="chart.highX" [attr.x2]="chart.highX" y1="8" [attr.y2]="plotBottom" class="high-line" />
+      @if (chart.selectedX !== null) {
+        <line [attr.x1]="chart.selectedX" [attr.x2]="chart.selectedX" y1="8" [attr.y2]="plotBottom" class="selection-line" />
+        <circle [attr.cx]="chart.selectedX" cy="8" r="4" class="selection-point"><title>{{ scoreLabel() }} · {{ formatScore(selectedScore()!) }}</title></circle>
+      }
+      @for (edge of chart.edges; track edge.label) {
+        <text [attr.x]="edge.x" y="151" text-anchor="middle">{{ edge.label }}</text>
+      }
+    </svg>
+    <div class="chart-legend"><span><i class="normal-dot"></i> Normal</span><span><i class="anomalous-dot"></i> Anómala</span>
+      <span class="threshold-caption"><i></i> Umbral {{ formatScore(threshold()) }}</span>
+      <span>Prioridad alta ≥ {{ formatScore(threshold() + 0.10) }}</span>
+      @if (selectedScore() !== null) { <span class="selected-caption">● {{ scoreLabel() }} {{ formatScore(selectedScore()!) }}</span> }
+    </div>
+    @if (compact()) { <p class="score-explanation">Puntuación = −score_samples. Normal hasta el umbral inclusive; anómala por encima. La prioridad alta comienza 0,10 puntos sobre el umbral. Las características aportan contexto observado y esta puntuación no expresa una probabilidad de fuga.</p> }
+  </article>
+
+  @if (!compact()) {
+  <article class="panel chart-card">
+    <header><h2>Actividad detectada</h2><p>Clasificación de las ventanas de prueba</p></header>
+    @let mix = composition();
+    <div class="donut" role="img" [attr.aria-label]="mix.normal + ' normales y ' + mix.anomalous + ' anómalas'"
+         [style.--anomaly-share]="(mix.share * 100) + '%'">
+      <div><strong>{{ predictions().length }}</strong><span>predicciones</span></div>
+    </div>
+    <div class="composition-legend">
+      <span><i class="normal-dot"></i> Normales <strong>{{ mix.normal }}</strong></span>
+      <span><i class="anomalous-dot"></i> Anómalas <strong>{{ mix.anomalous }}</strong></span>
+    </div>
+  </article>
+
+  <article class="panel chart-card priority-card">
+    <header><h2>Alertas por prioridad</h2><p>Alertas generadas en la prueba</p></header>
+    <ul class="priority-list">
+      @for (item of priorityCounts(); track item.priority) {
+        <li><div><span><i [class]="'priority-dot ' + item.priority"></i>{{ item.label }}</span><strong>{{ item.count }}</strong></div>
+          <div class="priority-track" aria-hidden="true"><span [class]="item.priority" [style.width.%]="item.width"></span></div></li>
+      }
+    </ul>
+  </article>
+  }
+</section>

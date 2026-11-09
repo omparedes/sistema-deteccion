@@ -1,7 +1,9 @@
-# Frontend Angular — pendiente de inicialización
+# Observatorio de anomalías
 
-La carpeta está separada deliberadamente del backend y del recolector. No tiene `package.json` aún: no se simula una aplicación ya creada.
+Aplicación Angular de demostración con datos sintéticos V2. Desde un clon completo, sigue la [instalación en Windows](../../docs/entrega/INICIO-WINDOWS.md).
 
-Cuando se autorice el Sprint 3, crear la aplicación con Angular CLI desde `apps/web` y mantener `--skip-git` para que no aparezca un subrepositorio. Elige versiones Angular/Node compatibles en ese momento.
+La aplicación lee `public/dashboard-snapshot.json` para el monitoreo. El proxy local dirige `/api/**` a FastAPI en el puerto 8007. La API verifica el modelo y los recursos de `demo/hu07` antes de servir el historial y realizar inferencias.
 
-Vistas previstas: login, dashboard, eventos, detalle de alertas, reglas y reportes. Nunca exponer la clave service-role al navegador; autenticación y RLS antes de leer eventos.
+El menú permite recorrer monitoreo, laboratorio, trazabilidad, comparación, evaluación y capacitación. Las simulaciones se mantienen en memoria. Las capturas y la ficha de ejemplo están en `public/evidence`.
+
+Desde `apps/web`, usa `npm.cmd ci` para instalar, `npm.cmd run build` para compilar y `npm.cmd run test:browser` para verificar las vistas con ambos servidores iniciados. Edge es el navegador predeterminado de la suite. Consulta la [guía de pruebas](../../docs/entrega/PRUEBAS-LOCALES.md).

@@ -7,10 +7,10 @@ Mapa de historias disponibles y puntos confirmados por el responsable el 2026-10
 | HU01 | Ingesta de logs de transferencias | 1 | 8 | Tres fuentes, originales, trazabilidad, errores e idempotencia básica | Implementación técnica con evidencias; aceptación académica pendiente |
 | HU02 | Preprocesamiento y limpieza de datos | 1 | 5 | Identidades, fechas, unidades, operaciones, duplicados y cuarentena | Función principal implementada; P18 avanzado FAIL, congelado; ajuste de criterio pendiente |
 | HU03 | Extracción de características | 1 | 8 | Ventanas, once variables numéricas y particiones temporales | Función principal implementada; P15 avanzado PARTIAL, congelado; ajuste de criterio pendiente |
-| HU04 | Modelo base | 2 | 13 | Isolation Forest reproducible con separación temporal | Confirmar texto original, criterios y prioridad; no iniciado |
-| HU05 | Tuning y evaluación | 2 | 8 | Ajustes esenciales y evaluación experimental reproducible | Confirmar texto original, métricas, criterios; no iniciado |
-| HU06 | Alertas | 2 | 5 | Alertas demostrativas sobre resultados del modelo | Confirmar criterios; anomalía no equivale a fuga confirmada; no iniciado |
-| HU07 | Dashboard | 3 | 8 | Vistas funcionales mínimas del prototipo | Confirmar texto original, criterios; visor académico actual no cumple esta historia |
+| HU04 | Modelo base | 2 | 13 | Isolation Forest reproducible con separación temporal | Implementación y verificación locales |
+| HU05 | Tuning y evaluación | 2 | 8 | Ajustes esenciales y evaluación experimental reproducible | Dos configuraciones verificadas con V2 |
+| HU06 | Alertas | 2 | 5 | Alertas demostrativas sobre resultados del modelo | Alertas locales y persistencia PostgreSQL verificadas |
+| HU07 | Dashboard | 3 | 8 | Vistas funcionales mínimas del prototipo | Centro de seis secciones y laboratorio implementados; revisión y cierre formal pendientes. |
 | HU08 | Reglas | 3 | 5 | Reglas DLP básicas previstas | Confirmar reglas aprobadas, criterios; no iniciado |
 | HU09 | Clasificación | 3 | 8 | Clasificación de sensibilidad prevista | Confirmar categorías, texto original, criterios; no iniciado |
 | HU10 | Reportes | 4 | 5 | Reportes y exportación previstos | Confirmar formatos, criterios; no iniciado |
@@ -24,4 +24,4 @@ Mapa de historias disponibles y puntos confirmados por el responsable el 2026-10
 | 4 | HU10: 5; HU11: 5; HU12: 3 | 13 |
 | **Total previsto** | **HU01–HU12** | **81** |
 
-HU04–HU12 requieren consolidar su texto y criterios detallados antes de desarrollo. HU13 figuraba como propuesta opcional de datos: el dataset ya existe y no se suma al compromiso. Rúbrica oficial adicional pendiente. Ver [alcance](PROTOTYPE-ACADEMIC-SCOPE.md) y [pendientes académicos](../sprint-01/PENDIENTES-ACADEMICOS.md).
+Los criterios funcionales de HU04–HU06 están en el [plan del Sprint 2](../sprint-02/SPRINT-02.md). El [adelanto de HU07](../sprint-03/HU07-ADELANTO.md) documenta sus criterios de demostración. HU08–HU12 requieren consolidar sus criterios antes del desarrollo. HU13 figuraba como propuesta opcional de datos y el dataset ya existe. Rúbrica oficial adicional pendiente. Ver [alcance](PROTOTYPE-ACADEMIC-SCOPE.md) y [pendientes académicos](../sprint-01/PENDIENTES-ACADEMICOS.md).

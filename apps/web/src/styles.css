@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light;
+  --ink: #15243c;
+  --muted: #50617a;
+  --line: #e1e7ef;
+  --chart-normal: #4582ca;
+  --chart-anomalous: #d48c31;
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: #f2f5f9;
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid #295eac; outline-offset: 2px; }
+.panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 2px 4px #20385809; }
+.numeric { font-variant-numeric: tabular-nums; }
+.badge { display: inline-flex; white-space: nowrap; align-items: center; padding: 4px 8px; border-radius: 999px; font-size: .71rem; font-weight: 650; }
+.badge-high { background: #fce9ec; color: #982d3b; }
+.badge-medium { background: #fff2d9; color: #885110; }
+.badge-low { background: #eaf2ff; color: #2d5f9e; }
+.badge-open { background: #e6f5ed; color: #236446; }
+.badge-reviewing { background: #f0eafb; color: #584084; }
+.badge-closed { background: #eef1f5; color: #45536a; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body * { visibility: hidden; }
+  .print-sheet, .print-sheet * { visibility: visible; }
+  .print-sheet { position: absolute; left: 0; top: 0; width: 100%; }
+  .no-print { display: none !important; }
+  .topbar, .intro, .section-nav, .tour-bar, .page-footer, .subnav { display: none !important; }
+  .dashboard { width: 100%; padding: 0; margin: 0; }
+}

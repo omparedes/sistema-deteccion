@@ -1,0 +1,39 @@
+<div class="actions" aria-label="Vistas del comparador"><button (click)="tab.set('activities')" [attr.aria-pressed]="tab() === 'activities'">Comparar actividades</button><button (click)="tab.set('profile')" [attr.aria-pressed]="tab() === 'profile'">Perfil del trabajador</button></div>
+<section class="panel demo-panel" [hidden]="tab() !== 'activities'" aria-labelledby="comparison-title">
+  <div class="panel-heading"><div><h2 id="comparison-title">Dos actividades, el mismo modelo</h2><p>Selecciona ventanas históricas, simulaciones ya realizadas o analiza los presets con la API real.</p></div>
+    <button (click)="analyzePresets()" [disabled]="busy()">{{ busy() ? 'Analizando escenarios…' : 'Analizar los tres escenarios' }}</button></div>
+  @if (failed()) { <p role="alert" class="status-message">{{ failed() }}</p> }
+  <div class="two-columns compare-cards">
+    @for (row of pair(); track $index; let i = $index) {
+      <article><label [attr.for]="'compare-' + i">{{ i === 0 ? 'Actividad A' : 'Actividad B' }}</label>
+        <select [id]="'compare-' + i" #choice (change)="i === 0 ? leftId.set(choice.value) : rightId.set(choice.value)">
+          @for (option of candidates(); track option.id) { <option [value]="option.id" [selected]="option.id === row?.id">{{ option.name }}</option> }
+        </select>
+        @if (row) { <p class="source-tag">{{ row.origin }}</p><h3>{{ row.worker }}</h3><code>{{ row.id }}</code>
+          <div class="comparison-score"><strong>{{ score(row.score) }}</strong><span>{{ row.classification === 'anomalous' ? 'Anómala' : 'Normal' }}</span>
+            <span>{{ row.priority ? 'Prioridad ' + priorities[row.priority] : 'Sin alerta' }}</span></div>
+          <p>Umbral {{ score(row.threshold) }}</p>
+        }
+      </article>
+    }
+  </div>
+  <p class="interpretation">Las puntuaciones históricas se leen de la corrida original. Las nuevas se calculan en FastAPI. Incrementar una característica no garantiza una puntuación mayor. Las diferencias describen los vectores y no atribuyen causalidad al algoritmo.</p>
+  <p>Barras comparativas por característica · azul A · ámbar B. Cada pareja comparte escala.</p>
+  <div class="scroll"><table class="demo-table comparison-table"><thead><tr><th>Característica</th><th>Actividad A</th><th>Actividad B</th><th>Diferencia B − A</th><th>Relación visual</th></tr></thead><tbody>
+    @for (row of differences(); track row.key) { <tr><th>{{ labels[row.key] }}<br><code>{{ row.key }}</code></th><td>{{ value(row.a) }}</td><td>{{ value(row.b) }}</td><td>{{ row.delta > 0 ? '+' : '' }}{{ value(row.delta) }}</td><td><meter min="0" [max]="row.max" [value]="row.a" aria-label="Actividad A"></meter><meter min="0" [max]="row.max" [value]="row.b" aria-label="Actividad B"></meter></td></tr> }
+  </tbody></table></div>
+</section>
+
+<section class="panel demo-panel" [hidden]="tab() !== 'profile'" aria-labelledby="profile-title">
+  <div class="panel-heading"><div><h2 id="profile-title">Perfil descriptivo del trabajador sintético</h2><p>Características observadas y medianas, calculadas sobre las ventanas disponibles.</p></div>
+    <div><label for="profile-worker">Trabajador del perfil</label><select id="profile-worker" #worker (change)="loadProfile(worker.value)">@for (id of workers; track id) { <option [selected]="id === (profile()?.worker ?? 'EMP009')" [value]="id">{{ id }}</option> }</select></div></div>
+  @if (profile(); as p) {
+    <div class="evaluation-metrics"><article><span>Ventanas disponibles</span><strong>{{ p.window_count }}</strong><small>Todas las particiones del trabajador</small></article><article><span>Ventanas puntuadas</span><strong>{{ p.scored_count }}</strong><small>Exclusivamente prueba</small></article><article><span>Anómalas en prueba</span><strong>{{ p.anomaly_count }}</strong><small>Clasificación histórica guardada</small></article></div>
+    <p class="interpretation">La referencia general resume {{ p.training_windows }} ventanas de entrenamiento. Las medianas son indicadores descriptivos. La muestra de prueba de {{ p.scored_count }} ventanas de este trabajador limita las conclusiones.</p>
+    <h3>Operaciones en sus ventanas históricas</h3><div class="profile-bars" role="img" [attr.aria-label]="p.window_count + ' ventanas de actividad'">@for (bar of operationBars(); track bar.id) { <button [style.height.%]="bar.height" [attr.title]="day(bar.start) + ' ' + time(bar.start) + ' · ' + bar.features['operation_count'] + ' operaciones'" (click)="selectedWindow.set(bar.id)" [attr.aria-label]="'Seleccionar ventana ' + bar.id"></button> }</div>
+    <label for="profile-window">Ventana del perfil</label><select id="profile-window" #window (change)="selectedWindow.set(window.value)">@for (w of p.windows; track w.id) { <option [value]="w.id" [selected]="current()?.id === w.id">{{ day(w.start) }} {{ time(w.start) }} · {{ w.partition }}</option> }</select>
+    @if (current(); as w) { <p>{{ w.detection ? 'Puntuación histórica ' + score(w.detection.score) + ' · ' + (w.detection.classification === 'anomalous' ? 'Anómala' : 'Normal') : 'Esta ventana carece de puntuación histórica guardada. Se muestran sus características descriptivas.' }}</p>
+      <div class="scroll"><table class="demo-table"><thead><tr><th>Característica</th><th>Ventana seleccionada</th><th>Mediana del trabajador</th><th>Mediana de entrenamiento</th></tr></thead><tbody>@for (key of keys; track key) { <tr><th>{{ labels[key] }}</th><td>{{ value(w.features[key]) }}</td><td>{{ value(p.median[key]) }}</td><td>{{ value(p.training_median[key]) }}</td></tr> }</tbody></table></div>
+    }
+  } @else { <p role="status">{{ failed() || 'Cargando el perfil histórico…' }}</p> }
+</section>

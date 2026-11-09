@@ -1,0 +1,54 @@
+@if (overview(); as data) {
+  <div class="actions" aria-label="Vistas del modelo"><button (click)="tab.set('experiment')" [attr.aria-pressed]="tab() === 'experiment'">Experimento completo</button><button (click)="tab.set('models')" [attr.aria-pressed]="tab() === 'models'">Comparación de modelos</button><button (click)="tab.set('metrics')" [attr.aria-pressed]="tab() === 'metrics'">Evaluación de prueba</button><button (click)="tab.set('parameters')" [attr.aria-pressed]="tab() === 'parameters'">Parámetros</button></div>
+  <section class="panel demo-panel" [hidden]="tab() !== 'experiment'" aria-labelledby="experiment-title">
+    <div class="panel-heading"><div><p class="eyebrow">EXPERIMENTO YA EJECUTADO · V2 / RUN-02</p><h2 id="experiment-title">Del registro al resultado</h2></div><span class="source-tag">Artefactos originales</span></div>
+    <div class="experiment-flow" aria-label="Experimento completo">
+      <article><span>01</span><h3>Preparar</h3><strong>{{ formatNumber(data.quality.raw_received) }} RAW</strong><p>{{ formatNumber(data.quality.normalized_valid) }} válidos, {{ data.quality.quarantine }} en cuarentena y {{ data.quality.exact_duplicates }} duplicados.</p></article>
+      <article><span>02</span><h3>Representar</h3><strong>2.102 ventanas</strong><p>Ventanas de 60 minutos y once variables numéricas.</p></article>
+      <article><span>03</span><h3>Separar</h3><strong>1.334 / 487 / 281</strong><p>Entrenamiento, validación y prueba, por cortes temporales.</p></article>
+      <article><span>04</span><h3>Entrenar</h3><strong>Dos configuraciones</strong><p>Ajuste no supervisado, exclusivamente con entrenamiento.</p></article>
+      <article><span>05</span><h3>Seleccionar</h3><strong>F1 de validación</strong><p>La alternativa obtuvo el mayor F1. El test se reservó para la medición final.</p></article>
+      <article><span>06</span><h3>Evaluar y operar</h3><strong>281 predicciones · 21 alertas</strong><p>Resultados operativos persistidos. Las etiquetas se usan solo para evaluación.</p></article>
+      <article><span>07</span><h3>Demostrar</h3><strong>Inferencia local</strong><p>El laboratorio utiliza el modelo guardado para actividades sintéticas nuevas.</p></article>
+    </div>
+  </section>
+
+  <section class="panel demo-panel" [hidden]="tab() !== 'models'" aria-labelledby="models-title">
+    <div class="panel-heading"><div><h2 id="models-title">Comparación de configuraciones</h2><p>Ambas medidas pertenecen a validación · {{ data.partitions.validation }} ventanas.</p></div><span class="source-tag">Selección por F1</span></div>
+    <div class="scroll"><table class="demo-table"><thead><tr><th>Configuración</th><th>Árboles</th><th>Muestras efectivas</th><th>Contaminación</th><th>Semilla</th><th>Umbral</th><th>Anomalías</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>
+      @for (row of data.configurations; track row.name) { <tr><td>{{ row.selected ? 'Alternativa seleccionada' : 'Base' }}</td><td>{{ row.parameters.n_estimators }}</td><td>{{ row.effective_max_samples }}</td><td>{{ row.parameters.contamination }}</td><td>{{ row.parameters.random_state }}</td><td>{{ formatScore(row.threshold) }}</td><td>{{ row.anomalies }}</td><td>{{ percent(row.metrics.precision) }}</td><td>{{ percent(row.metrics.recall) }}</td><td>{{ percent(row.metrics.f1) }}</td></tr> }
+    </tbody></table></div>
+    <div class="model-bars">
+      @for (row of data.configurations; track row.name) {
+        <article><h3>{{ row.selected ? 'Alternativa' : 'Base' }}</h3>
+          <div class="bar-row"><span>Precision</span><meter min="0" max="1" [value]="row.metrics.precision"></meter><strong>{{ percent(row.metrics.precision) }}</strong></div>
+          <div class="bar-row"><span>Recall</span><meter min="0" max="1" [value]="row.metrics.recall"></meter><strong>{{ percent(row.metrics.recall) }}</strong></div>
+          <div class="bar-row"><span>F1</span><meter min="0" max="1" [value]="row.metrics.f1"></meter><strong>{{ percent(row.metrics.f1) }}</strong></div>
+        </article>
+      }
+    </div>
+    <p class="interpretation">La alternativa mejoró Precision y F1 en validación, con un Recall menor. El criterio aprobado fue mayor F1 de validación. Este resultado describe ese experimento sintético.</p>
+  </section>
+
+  <section class="panel demo-panel" [hidden]="tab() !== 'metrics'" aria-labelledby="evaluation-title">
+    <div class="panel-heading"><div><h2 id="evaluation-title">Evaluación final en prueba</h2><p>Métricas agregadas verificadas contra el informe original. Referencia sintética reservada para evaluación.</p></div><span class="source-tag">{{ data.test.windows }} ventanas · {{ data.test.anomalies }} anomalías</span></div>
+    <div class="evaluation-metrics"><article><span>Precision</span><strong>{{ percent(data.test.metrics.precision) }}</strong><small>4 de 21 alertas coinciden con el criterio experimental.</small></article>
+      <article><span>Recall</span><strong>{{ percent(data.test.metrics.recall) }}</strong><small>4 de los 6 positivos experimentales fueron detectados.</small></article>
+      <article><span>F1-score</span><strong>{{ percent(data.test.metrics.f1) }}</strong><small>Media armónica de Precision y Recall.</small></article></div>
+    <div class="two-columns">
+      <div class="confusion"><h3>Matriz de confusión</h3><p>Filas de referencia · columnas de predicción</p>
+        <table class="demo-table"><thead><tr><th></th><th>Normal</th><th>Anómala</th></tr></thead><tbody>
+          <tr><th>Referencia negativa</th><td class="correct"><strong>{{ data.test.metrics.confusion.tn }}</strong><span>Verdadero negativo</span></td><td class="incorrect"><strong>{{ data.test.metrics.confusion.fp }}</strong><span>Falso positivo</span></td></tr>
+          <tr><th>Referencia positiva</th><td class="incorrect"><strong>{{ data.test.metrics.confusion.fn }}</strong><span>Falso negativo</span></td><td class="correct"><strong>{{ data.test.metrics.confusion.tp }}</strong><span>Verdadero positivo</span></td></tr>
+        </tbody></table></div>
+      <div class="error-cases"><article><h3>17 falsos positivos</h3><p>La predicción fue anómala, pero la referencia sintética fue negativa. Pueden generar trabajo de revisión innecesario. El conteo no demuestra la causa de cada error.</p></article>
+        <article><h3>2 falsos negativos</h3><p>Dos ventanas positivas de la referencia quedaron sin alerta. Reducen el Recall a 4/6. La ausencia de alerta requiere interpretarse con las limitaciones del experimento.</p></article>
+        <p class="privacy-note">Los identificadores y etiquetas individuales de estos casos se estudian únicamente en el notebook privado. Esta vista expone agregados autorizados.</p></div>
+    </div>
+  </section>
+
+  <section class="panel demo-panel" [hidden]="tab() !== 'parameters'" aria-labelledby="parameters-title"><h2 id="parameters-title">Comprender los parámetros</h2>
+    @for (parameter of parameters; track parameter.key) { <details><summary>{{ parameter.key }} · {{ parameter.label }}</summary><p>{{ parameter.text }}</p></details> }
+    <p class="interpretation">Entrenar construye los árboles con las ventanas de entrenamiento. Inferir recorre el bosque ya guardado. Los controles de la demostración consultan ese bosque.</p>
+  </section>
+} @else { <p class="panel demo-panel" role="status">{{ failed() ? 'No se pudo cargar el experimento. Comprueba la API local.' : 'Cargando métricas verificadas…' }}</p> }

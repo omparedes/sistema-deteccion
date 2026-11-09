@@ -1,11 +1,16 @@
-# Notebook del Sprint 1
+# Notebooks de demostración
 
-Abrir Sprint_01_Demostracion.ipynb en VS Code con Python/Jupyter o cualquier frontend Jupyter compatible. Seleccionar un kernel Python 3.11+ y ejecutar las celdas en orden. El kernel Jupyter debe estar disponible en el equipo; **no se requieren pandas, matplotlib ni el código interno**. No se instalaron paquetes durante la reorganización.
+Abre los notebooks en VS Code con Python y Jupyter o en JupyterLab. Usa el entorno de la [guía Windows](../../docs/entrega/INICIO-WINDOWS.md). Si el editor solicita un kernel, instala `ipykernel` en ese entorno desde la raíz del clon.
 
-Funciona con `../muestras` dentro del repositorio, sin rutas de Windows, Internet, Supabase o credenciales. Abrir desde la raíz o demo/notebook. Las salidas ya están guardadas y pueden revisarse sin ejecutar. Huellas del manifiesto verifican los archivos.
+```powershell
+.\.venv\Scripts\python.exe -m pip install ipykernel
+```
 
-Contiene cinco registros por fuente, ejemplos antes/después, destino ausente, duplicación y cuarentena, los seis eventos de EMP002, once características y particiones globales. **Reproducción pedagógica limitada**, no ejecución del pipeline completo. Las muestras suman 27 ocurrencias RAW, frente a 20,000 en el resultado global previo.
+Selecciona `.venv\Scripts\python.exe` como kernel y ejecuta todas las celdas en orden. La ejecución usa rutas relativas a la raíz del clon.
 
-Verificación: 14 celdas Python ejecutadas secuencialmente, cero errores, 0.011 segundos. No se probó mediante un kernel Jupyter: no confundir esa comprobación con prueba de interfaz. Tiempo oral sugerido: cinco o seis minutos, no ensayo realizado.
+| Notebook | Recorrido y alcance |
+|---|---|
+| [Sprint 1](Sprint_01_Demostracion.ipynb) | Muestras verificables de las tres fuentes, normalización, duplicación, cuarentena y seis eventos de una ventana con once características. Los totales globales provienen de resultados previos. |
+| [Sprint 2](Sprint_02_Isolation_Forest.ipynb) | Particiones originales, dos configuraciones, modelo oficial, métricas agregadas, cotejo de 281 predicciones y generación de 21 alertas. Activa `REENTRENAR` para ajustar ambos bosques en memoria sobre entrenamiento y verificar validación. |
 
-Caso de estudio real, eventos sintéticos y validación empresarial final pendiente. No se entrena ni predice, no se activan P18/P15 avanzados, no se cargan archivos reservados.
+Las comprobaciones funcionales y el ajuste con los datos publicados son reproducibles. El recálculo de métricas supervisadas exactas exige etiquetas sintéticas reservadas. Los notebooks usan el modelo congelado y los datos del clon sin conexión a Supabase.

@@ -1,0 +1,63 @@
+.trace-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.95rem;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+.steps button {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.steps button[aria-pressed='true'] {
+  border-color: #4b7fbd;
+  background: #e9f2ff;
+}
+.steps span {
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+.timeline {
+  width: 100%;
+  display: block;
+  min-width: 500px;
+}
+.timeline text {
+  font: 12px system-ui;
+  fill: #48617e;
+}
+.timeline line {
+  stroke: #dce5f0;
+}
+.timeline circle {
+  fill: #3d7bbb;
+  stroke: white;
+  stroke-width: 1;
+  cursor: pointer;
+}
+.timeline .off-hours {
+  fill: #c58b34;
+}
+.event-table {
+  max-height: 420px;
+}
+.chosen {
+  background: #edf4ff;
+}
+@media (max-width: 700px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .timeline {
+    min-width: 0;
+  }
+}

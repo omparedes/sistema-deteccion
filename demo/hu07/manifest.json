@@ -1,0 +1,14 @@
+{
+  "schema": "hu07-delivery-v1",
+  "synthetic": true,
+  "run": "run-02",
+  "files": {
+    "alternativa.joblib": "26a6cac2bd3dcde74aa65c6bfad761b6255a53829e695445e3090231c98c2ad8",
+    "bundle.json": "af18335dffb98da3abb14a71a55219d8015eb8be48a55fff31733e510e2d1f3a",
+    "report.json": "e176f3d604016a7a2e80f517fd9635bd236533873307961c34c33885b626475f"
+  },
+  "provenance_sha256": {
+    "windows_hu03": "c9568cba206b937f66ae5e682c4f5628b747fa968bec600c6d217a3f8138e48d",
+    "report_run02": "50ecb8987c2e1c3e3242e68ec8e174f883265acd4e33607c7780a6a72401af50"
+  }
+}

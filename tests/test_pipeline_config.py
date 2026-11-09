@@ -135,12 +135,12 @@ class PipelineConfigurationTest(unittest.TestCase):
                     result = not negative
             return result
 
-        self.assertTrue(ignored(".env"))
+        self.write_env()
+        self.assertTrue(self.env.is_file())
+        self.assertTrue(ignored(self.env.name))
         self.assertTrue(ignored(".env.test"))
         self.assertFalse(ignored(".env.example"))
-        self.assertTrue((REPO / ".env").is_file())
         self.assertTrue((REPO / ".env.example").is_file())
-        # Git no está inicializado: comprobación de reglas para estos archivos raíz.
 
 
 if __name__ == "__main__":

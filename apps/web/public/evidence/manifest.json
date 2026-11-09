@@ -1,0 +1,90 @@
+{
+  "origin": "http://127.0.0.1:4208",
+  "synthetic": true,
+  "captures": [
+    {
+      "file": "01-monitoreo.png",
+      "full": "01-monitoreo.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "02-laboratorio.png",
+      "full": "02-laboratorio.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "03-habitual.png",
+      "full": "03-habitual.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "04-anomala-alta.png",
+      "full": "04-anomala-alta.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "09-histograma.png",
+      "full": "09-histograma.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "05-comparador.png",
+      "full": "05-comparador.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "14-perfil.png",
+      "full": "14-perfil.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "06-trazabilidad.png",
+      "full": "06-trazabilidad.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "07-linea-tiempo.png",
+      "full": "07-linea-tiempo.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "08-vector.png",
+      "full": "08-vector.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "12-experimento.png",
+      "full": "12-experimento.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "11-modelos.png",
+      "full": "11-modelos.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "10-matriz.png",
+      "full": "10-matriz.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    },
+    {
+      "file": "13-ficha.png",
+      "full": "13-ficha.full.png",
+      "viewport": "1920x1080",
+      "verified": true
+    }
+  ]
+}

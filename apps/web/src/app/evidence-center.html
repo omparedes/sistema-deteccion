@@ -1,0 +1,28 @@
+<div class="actions subnav" aria-label="Secciones de evidencias"><button (click)="tab.set('sheet')" [attr.aria-pressed]="tab() === 'sheet'">Ficha de alerta</button><button (click)="tab.set('training')" [attr.aria-pressed]="tab() === 'training'">Capacitación y glosario</button><button (click)="tab.set('captures')" [attr.aria-pressed]="tab() === 'captures'">Capturas para PPT</button></div>
+<section class="panel demo-panel" [hidden]="tab() !== 'sheet'">
+  <div class="panel-heading no-print"><div><h2>Ficha de evidencia de alerta</h2><p>Vista HTML preparada para imprimir o guardar como PDF desde el navegador.</p></div><button (click)="print()" [disabled]="!sheet()">Imprimir / Guardar como PDF</button></div>
+  <div class="no-print"><label for="sheet-alert">Alerta de la ficha</label><select id="sheet-alert" #choice (change)="state.traceId.set(choice.value)">@for (alert of alerts(); track alert.id) { <option [value]="alert.id" [selected]="(state.traceId() ?? sheet()?.alert?.alert_id) === alert.id">{{ alert.worker }} · {{ day(alert.start) }} {{ time(alert.start) }} · {{ alert.id.slice(0, 8) }}</option> }</select></div>
+  @if (sheet(); as data) {
+    <article class="print-sheet" aria-label="Ficha imprimible de alerta">
+      <p class="eyebrow">EVIDENCIA DEL PROTOTIPO · DATOS SINTÉTICOS</p>
+      <h2>Sistema de detección y alerta de posibles fugas de información mediante Isolation Forest en entornos de trabajo remoto de empresas en la ciudad de Lima</h2>
+      <p>Ficha de actividad atípica para revisión · {{ data.alert.user_id }}</p>
+      <dl class="feature-grid"><div><dt>Identificador de alerta</dt><dd><code>{{ data.alert.alert_id }}</code></dd></div><div><dt>Trabajador sintético</dt><dd>{{ data.alert.user_id }}</dd></div><div><dt>Ventana local de Lima</dt><dd>{{ day(data.alert.window_start) }} · {{ time(data.alert.window_start) }}–{{ time(data.alert.window_end) }}</dd></div><div><dt>Puntuación / umbral</dt><dd>{{ score(data.alert.anomaly_score) }} / {{ score(data.alert.threshold) }}</dd></div><div><dt>Prioridad / estado</dt><dd>{{ priorities[data.alert.severity] }} / {{ statuses[data.alert.status] }}</dd></div><div><dt>Procedencia</dt><dd>V2 / run-02 · resultado histórico</dd></div></dl>
+      <h3>Actividad observada</h3><p>{{ data.alert.explanation }}</p>
+      <h3>Características originales de la ventana</h3><p>Las proporciones se presentan con hasta seis decimales.</p><dl class="feature-grid sheet-features">@for (key of data.feature_columns; track key) { <div><dt>{{ labels[key] }}</dt><dd [attr.title]="data.features[key]">{{ number(data.features[key]) }}</dd></div> }</dl>
+      <p class="interpretation">Actividad sintética atípica que requiere revisión. La puntuación es un índice del modelo. La explicación contextualiza el vector observado y la evaluación empresarial queda pendiente.</p>
+      <p class="sheet-provenance">Ventana <code>{{ data.window_id }}</code> · {{ data.events.length }} eventos con pertenencia verificada · {{ data.origin }}.</p>
+    </article>
+  } @else { <p role="status">{{ failed() ? 'La ficha no está disponible. Comprueba la API y los artefactos.' : 'Cargando la ficha verificada…' }}</p> }
+</section>
+
+<section class="panel demo-panel" [hidden]="tab() !== 'training'" aria-labelledby="training-title"><h2 id="training-title">Guía para los dos integrantes</h2><p>Una persona puede explicar datos, trazabilidad y evaluación; la otra, el dashboard, las inferencias y el comparador. Ambos deben conocer las limitaciones.</p>
+  <div class="actions"><button (click)="state.beginTour(3)">Recorrido guiado de 3 minutos</button><button (click)="state.beginTour(10)">Recorrido guiado de 10 minutos</button></div>
+  @for (module of modules; track module[0]) { <details><summary>{{ module[0] }}</summary><p>{{ module[1] }}</p><strong>{{ module[2] }}</strong><p>{{ module[3] }}</p></details> }
+  <p class="interpretation">La exactitud de cada demostración se apoya en los artefactos originales. La referencia de prueba contiene solo seis positivos sintéticos y limita las conclusiones de rendimiento.</p>
+  <h3>Glosario breve</h3><div class="glossary">@for (entry of glossary; track entry[0]) { <details><summary>{{ entry[0] }}</summary><p>{{ entry[1] }}</p></details> }</div>
+</section>
+
+<section class="panel demo-panel" [hidden]="tab() !== 'captures'" aria-labelledby="captures-title"><h2 id="captures-title">Evidencias visuales para la exposición</h2><p>Capturas reales de esta aplicación. Las vistas generales se preparan en 1920 × 1080 cuando el contenido lo permite. Usa la versión completa para conservar textos y tablas largos.</p>
+  <div class="capture-grid">@for (capture of captures; track capture[0]) { <article><span>PNG</span><strong>{{ capture[1] }}</strong><a [href]="'evidence/' + capture[0]" target="_blank" rel="noopener">Abrir captura</a><a [href]="'evidence/' + capture[0]" download>Descargar</a><a [href]="'evidence/' + capture[0].replace('.png', '.full.png')" target="_blank" rel="noopener">Vista completa</a></article> }</div>
+</section>

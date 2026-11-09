@@ -1,0 +1,48 @@
+<section class="panel demo-panel" aria-labelledby="trace-title">
+  <div class="panel-heading"><div><h2 id="trace-title">Ruta verificable de una alerta</h2><p>Registros sintéticos originales → normalización → ventana → resultado guardado.</p></div>
+    <div><label for="trace-alert">Alerta histórica</label><select id="trace-alert" #selector (change)="choose(selector.value)">
+      @for (alert of alerts(); track alert.id) { <option [value]="alert.id" [selected]="(state.traceId() ?? trace()?.alert?.alert_id) === alert.id">{{ alert.worker }} · {{ day(alert.start) }} {{ time(alert.start) }} · {{ score(alert.score) }}</option> }
+    </select></div></div>
+  @if (trace(); as data) {
+    <div class="trace-heading"><strong>{{ data.alert.user_id }} · {{ day(data.alert.window_start) }} · {{ time(data.alert.window_start) }}–{{ time(data.alert.window_end) }} Lima</strong>
+      <span class="source-tag">Pertenencia de {{ data.events.length }} eventos verificada</span></div>
+    <p class="privacy-note">{{ data.origin }}. {{ data.raw_available ? 'Las referencias a las filas RAW fueron verificadas.' : 'Un tramo RAW no está disponible y se identifica en su etapa.' }}</p>
+    <div class="steps" aria-label="Etapas de trazabilidad">
+      @for (label of steps; track label; let i = $index) { <button type="button" [attr.aria-pressed]="step() === i" (click)="step.set(i)"><span>{{ i + 1 }}</span>{{ label }}</button> }
+    </div>
+    <div class="actions"><button (click)="step.set(step() - 1)" [disabled]="step() === 0">Anterior</button><button (click)="step.set(step() + 1)" [disabled]="step() === 7">Siguiente</button><button (click)="step.set(0); eventIndex.set(0)">Reiniciar recorrido</button><button (click)="explain.set(!explain())" [attr.aria-expanded]="explain()">Ver explicación</button><button (click)="printSheet()">Ficha imprimible</button></div>
+    @if (explain()) { <p class="interpretation">{{ explanations[step()] }}</p> }
+    <details [open]="step() === 0"><summary>1 · Fuente y procedencia</summary><p>{{ data.origin }}</p><p>Ventana <code>{{ data.window_id }}</code>. La referencia RAW fija el archivo por SHA-256 y la fila lógica del CSV.</p></details>
+    <details [open]="step() === 1"><summary>2 · Evento RAW seleccionado</summary>
+      @if (currentEvent(); as event) {
+        @if (event.raw_available) { <p>{{ event.raw_file }} · fila {{ event.raw_row }} · <code>{{ event.raw_reference }}</code></p>
+          <div class="scroll"><table class="demo-table"><tbody>@for (entry of rawEntries(); track entry[0]) { <tr><th>{{ entry[0] }}</th><td>{{ entry[1] }}</td></tr> }</tbody></table></div>
+        } @else { <p class="status-message">Trazabilidad RAW no disponible para este evento.</p> }
+      }
+    </details>
+    <details [open]="step() === 2"><summary>3 · Evento normalizado seleccionado</summary>
+      @if (currentEvent(); as event) { <dl class="feature-grid"><div><dt>Evento</dt><dd><code>{{ event.id }}</code></dd></div><div><dt>Fuente / ID original</dt><dd>{{ event.source }} / {{ event.source_id }}</dd></div><div><dt>Marca UTC</dt><dd>{{ event.timestamp }}</dd></div><div><dt>Hora de Lima</dt><dd>{{ eventTime(event.timestamp) }}</dd></div><div><dt>Operación</dt><dd>{{ event.operation }}</dd></div><div><dt>Tamaño asociado</dt><dd>{{ number(event.bytes) }} bytes</dd></div><div><dt>Destino</dt><dd>{{ event.destination ?? 'Ausente' }}</dd></div><div><dt>Horario</dt><dd>{{ event.off_hours ? 'Fuera de horario' : 'Dentro de horario' }}</dd></div></dl> }
+    </details>
+    <details [open]="step() === 3"><summary>4 · Ventana y línea de tiempo</summary><p>Intervalo [inicio, fin). Inicio UTC {{ data.alert.window_start }} · fin UTC {{ data.alert.window_end }}.</p></details>
+    <details [open]="step() === 4"><summary>5 · Vector original de once características</summary><p>Decimales mostrados hasta seis cifras. El valor completo se conserva en la fuente y está disponible al situar el cursor.</p><dl class="feature-grid">@for (key of data.feature_columns; track key) { <div><dt>{{ labels[key] }}<br><code>{{ key }}</code></dt><dd [attr.title]="data.features[key]">{{ number(data.features[key]) }}</dd></div> }</dl></details>
+    <details [open]="step() === 5"><summary>6 · Procedimiento de inferencia ya ejecutado</summary><p>Isolation Forest seleccionado · 200 árboles · 512 muestras por árbol · contaminación 0,05 · semilla 42. Se usó exclusivamente el vector de once variables.</p><code>puntuación = -modelo.score_samples(vector)</code><p>Este recorrido reproduce etapas históricas guardadas.</p></details>
+    <details [open]="step() === 6"><summary>7 · Puntuación y clasificación guardadas</summary><dl class="feature-grid"><div><dt>Puntuación</dt><dd>{{ score(data.alert.anomaly_score) }}</dd></div><div><dt>Umbral</dt><dd>{{ score(data.alert.threshold) }}</dd></div><div><dt>Clasificación</dt><dd>{{ data.alert.classification === 'anomalous' ? 'Anómala' : 'Normal' }}</dd></div></dl></details>
+    <details [open]="step() === 7"><summary>8 · Alerta original</summary><p><code>{{ data.alert.alert_id }}</code> · prioridad {{ priorities[data.alert.severity] }} · {{ statuses[data.alert.status] }}</p><p>{{ data.alert.explanation }}</p></details>
+  } @else { <p role="status">{{ failed() ? 'La trazabilidad no está disponible. Comprueba los artefactos locales y la API.' : 'Verificando la pertenencia de eventos y las fuentes…' }}</p> }
+</section>
+
+@if (trace(); as data) {
+  <section class="panel demo-panel" aria-labelledby="timeline-title"><div class="panel-heading"><div><h2 id="timeline-title">Línea de tiempo de operaciones</h2><p>Marcas temporales reales vinculadas a la ventana. Selecciona un punto o una fila para estudiar el evento.</p></div><span class="source-tag">Lima · UTC−05:00</span></div>
+    <svg class="timeline" viewBox="0 0 1000 158" role="img" aria-label="Operaciones verificadas en una ventana de sesenta minutos">
+      @for (label of ['Descargas', 'Subidas web', 'Copias USB', 'Otras']; track label; let i = $index) {
+        <text x="6" [attr.y]="38 + i * 30">{{ label }}</text><line x1="120" x2="970" [attr.y1]="34 + i * 30" [attr.y2]="34 + i * 30" />
+      }
+      @for (point of points(); track point.id) { <circle tabindex="0" role="button" [attr.aria-label]="'Evento ' + point.source_id" [attr.cx]="point.x" [attr.cy]="point.y" [attr.r]="eventIndex() === point.index ? 6 : 4" [class.off-hours]="point.off_hours" (click)="eventIndex.set(point.index); step.set(2)" (keydown.enter)="eventIndex.set(point.index); step.set(2)"><title>{{ eventTime(point.timestamp) }} · {{ point.operation }} · {{ point.bytes }} bytes</title></circle> }
+      <text x="120" y="151">{{ time(data.alert.window_start) }}</text><text x="970" y="151" text-anchor="end">{{ time(data.alert.window_end) }}</text>
+    </svg>
+    <p>● Azul indica horario laboral; ● ámbar indica fuera de horario. Los tiempos y tipos provienen de los eventos originales.</p>
+    <div class="scroll event-table"><table class="demo-table"><thead><tr><th>Evento original</th><th>Hora Lima</th><th>Operación</th><th>Bytes</th><th>Fuente</th><th>Horario</th></tr></thead><tbody>
+      @for (event of data.events; track event.id; let i = $index) { <tr [class.chosen]="eventIndex() === i"><td><button (click)="eventIndex.set(i); step.set(2)">{{ event.source_id }}</button></td><td>{{ eventTime(event.timestamp) }}</td><td>{{ event.operation }}</td><td>{{ number(event.bytes) }}</td><td>{{ event.source }}</td><td>{{ event.off_hours ? 'Fuera de horario' : 'Laboral' }}</td></tr> }
+    </tbody></table></div>
+  </section>
+}

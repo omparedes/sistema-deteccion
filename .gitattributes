@@ -8,3 +8,6 @@ demo/muestras/** -text
 
 # Preserve source/output hashes and stored manifests exactly.
 data/** -text
+
+# The runtime verifies the published model and demo resources byte for byte.
+demo/hu07/** -text whitespace=cr-at-eol

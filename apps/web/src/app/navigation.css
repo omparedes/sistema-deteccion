@@ -1,0 +1,59 @@
+.section-nav {
+  display: flex;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.section-nav button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: transparent;
+  color: #47617f;
+  font-size: 0.81rem;
+  font-weight: 650;
+}
+.section-nav button[aria-current='page'] {
+  background: #e8f1ff;
+  color: #24568e;
+}
+.section-nav button span {
+  margin-right: 6px;
+  font-size: 1rem;
+}
+.context-action {
+  padding: 10px;
+  border: 1px solid #c7d6e9;
+  border-radius: 7px;
+  background: #edf4fd;
+  color: #2d5d99;
+  margin-top: 10px;
+  width: 100%;
+}
+.tour-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #c6d7ed;
+  border-radius: 9px;
+  background: #eaf2ff;
+  margin-bottom: 16px;
+  font-size: 0.78rem;
+}
+.tour-bar p {
+  flex: 1;
+  margin: 0;
+}
+.tour-bar button {
+  border: 1px solid #c1d2e8;
+  background: white;
+  color: #315e97;
+  border-radius: 5px;
+  padding: 6px;
+}

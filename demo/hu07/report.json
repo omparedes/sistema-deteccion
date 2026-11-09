@@ -1,0 +1,50 @@
+{
+  "selected": "alternativa",
+  "artifacts": {
+    "alternativa": {
+      "sha256": "26a6cac2bd3dcde74aa65c6bfad761b6255a53829e695445e3090231c98c2ad8",
+      "model": {
+        "algorithm": "IsolationForest",
+        "configuration": "alternativa",
+        "parameters": {
+          "bootstrap": false,
+          "contamination": 0.05,
+          "max_features": 1.0,
+          "max_samples": 512,
+          "n_estimators": 200,
+          "n_jobs": 1,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "versions": {
+          "python": "3.13.9",
+          "scikit-learn": "1.6.1",
+          "numpy": "2.1.3",
+          "scipy": "1.15.3",
+          "joblib": "1.4.2",
+          "threadpoolctl": "3.5.0"
+        },
+        "feature_schema_version": "features-v1",
+        "feature_columns": [
+          "operation_count",
+          "total_bytes",
+          "operations_per_hour",
+          "off_hours_count",
+          "off_hours_ratio",
+          "distinct_destination_count",
+          "missing_destination_count",
+          "missing_destination_ratio",
+          "download_count",
+          "upload_count",
+          "usb_copy_count"
+        ],
+        "training_windows": 1334,
+        "training_matrix_sha256": "6b7033107570c47148f1f90899afed582cdb85e1176cac4b3abd5138bf5a25ca",
+        "effective_max_samples": 512,
+        "threshold": 0.5538245287017294,
+        "model_version": "30f5a4890ada19c8f95c294d472a1935abff1f1d007e23d36d0a7c6bc110dbee"
+      }
+    }
+  }
+}

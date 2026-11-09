@@ -1,0 +1,69 @@
+<section class="panel lab" aria-labelledby="lab-title">
+  <header class="lab-header"><div><p class="eyebrow">INFERENCIA LOCAL · VENTANA DE 60 MINUTOS</p>
+    <h2 id="lab-title">Laboratorio de detección</h2></div><span class="lab-tag">Isolation Forest · run-02</span></header>
+  <p class="notice">Simulación con datos sintéticos. Las predicciones son calculadas por el modelo entrenado y no representan incidentes confirmados.</p>
+
+  <div class="lab-grid">
+    <form #activityForm (submit)="$event.preventDefault(); analyze(activityForm)">
+      <fieldset [disabled]="busy()">
+        <legend class="field-heading">1. Elige un escenario o ajusta sus datos</legend>
+        <div class="scenario-list">
+          @for (scenario of scenarios; track scenario.name; let index = $index) {
+            <button type="button" class="scenario" [attr.aria-pressed]="activeScenario() === scenario.name" (click)="chooseScenario(index)">
+              <span>{{ index + 1 }}</span><div><strong>{{ scenario.name }}</strong><small>{{ scenario.caption }}</small></div>
+            </button>
+          }
+        </div>
+        <div class="input-grid">
+          <div class="field"><label for="lab-worker">Trabajador sintético</label><select id="lab-worker" #worker [value]="activity().worker" (change)="updateWorker(worker.value)">
+            @for (identifier of workers; track identifier) { <option [value]="identifier" [selected]="activity().worker === identifier">{{ identifier }}</option> }
+          </select><small>Se usa como metadato de la simulación.</small></div>
+          @for (field of fields; track field.key) {
+            <div class="field"><label [attr.for]="'lab-' + field.key">{{ field.label }}</label>
+              <input [id]="'lab-' + field.key" type="number" required step="1" [min]="field.min" max="1000000"
+                     [value]="activity()[field.key]" (input)="updateNumber(field.key, $event.target)">
+              @if (field.hint) { <small>{{ field.hint }}</small> }
+            </div>
+          }
+        </div>
+        <p class="input-help">Los recuentos parciales deben ser compatibles con el total de operaciones. Las tasas se calculan para una hora.</p>
+        <button class="analyze-button" type="submit">{{ busy() ? 'Analizando con el modelo…' : 'Analizar con Isolation Forest' }}<span aria-hidden="true">↗</span></button>
+        <button class="lab-secondary" type="button" (click)="chooseScenario(0)">Reiniciar formulario</button>
+      </fieldset>
+    </form>
+
+    <section class="result" aria-labelledby="result-title" aria-live="polite" [attr.aria-busy]="busy()">
+      <header class="result-header"><h3 id="result-title">2. Resultado de simulación</h3><span class="unsaved">No guardado en Supabase</span></header>
+      @if (result(); as prediction) {
+        <div class="result-identity"><div><strong>{{ prediction.worker }}</strong><small>{{ prediction.simulation_id }}</small></div>
+          <span [class]="'classification ' + prediction.classification">{{ prediction.classification === 'anomalous' ? 'Anómala' : 'Normal' }}</span></div>
+        <div class="score-cards"><div><span>Puntuación obtenida</span><strong [attr.title]="prediction.score">{{ formatScore(prediction.score) }}</strong></div>
+          <div><span>Umbral original</span><strong [attr.title]="prediction.threshold">{{ formatScore(prediction.threshold) }}</strong></div>
+          <div><span>Prioridad</span>
+            @if (prediction.priority; as priority) { <strong [class]="'badge badge-' + priority">{{ priorities[priority] }}</strong> }
+            @else { <strong class="no-priority">Sin alerta</strong> }
+          </div></div>
+        <div class="score-chart" role="img" [attr.aria-label]="'Puntuación ' + formatScore(prediction.score) + ', umbral ' + formatScore(prediction.threshold)">
+          <div class="score-track"><span class="score-fill" [style.width.%]="prediction.score * 100"></span>
+            <i class="threshold-mark" [style.left.%]="prediction.threshold * 100"></i>
+            <i class="score-mark" [style.left.%]="prediction.score * 100"></i></div>
+          <div class="scale"><span>0</span><span>Puntuación de atipicidad · línea discontinua = umbral</span><span>1</span></div>
+        </div>
+        <p class="explanation">{{ prediction.explanation }}</p>
+        <button class="lab-secondary" type="button" (click)="state.active.set('compare')">Comparar con otra actividad</button>
+        <details class="feature-vector" open><summary>Once características enviadas al modelo</summary>
+          <p>Orden del vector de entrenamiento · {{ prediction.run }}</p>
+          <dl>@for (key of prediction.feature_columns; track key; let index = $index) {
+            <div><dt><span>{{ index + 1 }}</span>{{ featureLabels[key] }}<code>{{ key }}</code></dt>
+              <dd [attr.title]="prediction.features[key]">{{ formatValue(prediction.features[key]) }}</dd></div>
+          }</dl>
+        </details>
+      } @else if (error()) {
+        <div class="lab-error" role="alert"><strong>No se pudo analizar la actividad</strong><p>{{ error() }}</p></div>
+      } @else {
+        <div class="result-placeholder"><div aria-hidden="true">⌁</div><strong>{{ busy() ? 'Consultando el modelo entrenado' : 'Una actividad nueva, una predicción real' }}</strong>
+          <p>Elige un escenario y analiza sus características. Aquí aparecerán la puntuación, la clasificación y los valores observados.</p></div>
+      }
+    </section>
+  </div>
+</section>

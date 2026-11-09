@@ -1,0 +1,57 @@
+.compare-cards {
+  margin-top: 0;
+}
+.compare-cards > article {
+  background: #f6f9fd;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-width: 0;
+}
+.compare-cards .source-tag {
+  display: inline-block;
+  margin-top: 12px;
+}
+.comparison-score {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14px;
+}
+.comparison-score strong {
+  font-size: 1.8rem;
+}
+.comparison-score span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.comparison-table meter {
+  display: block;
+  height: 13px;
+  min-width: 90px;
+}
+.comparison-table meter + meter {
+  accent-color: #b8863d;
+}
+.profile-bars {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 120px;
+  padding-top: 8px;
+  border-bottom: 1px solid #ccd8e9;
+  margin-bottom: 18px;
+}
+.profile-bars button {
+  background: #5683ba;
+  flex: 1;
+  padding: 0;
+  border-radius: 3px 3px 0 0;
+  min-width: 2px;
+  min-height: 2px;
+  border: 0;
+}
+.comparison-table meter + meter::-webkit-meter-optimum-value {
+  background: #b8863d;
+}

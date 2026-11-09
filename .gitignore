@@ -113,3 +113,6 @@ private-notes/
 /data/**/__pycache__/
 /data/**/*.zip
 /data/**/*.bak
+
+# Ejemplo sin secretos para la entrega local.
+!/.env.demo.example

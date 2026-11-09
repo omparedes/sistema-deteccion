@@ -1,0 +1,32 @@
+.charts { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)); gap: 16px; }
+.chart-card { padding: 20px; min-width: 0; }
+h2 { font-size: 1rem; margin: 0 0 5px; }
+p { color: var(--muted); font-size: .82rem; margin: 0; line-height: 1.35; }
+.histogram { width: 100%; display: block; margin: 14px 0 8px; }
+.histogram text { fill: var(--muted); font: 11px system-ui, sans-serif; }
+.grid-line { stroke: var(--line); stroke-width: 1; }
+.normal-bar, .normal-dot { fill: var(--chart-normal); background: var(--chart-normal); }
+.anomalous-bar, .anomalous-dot { fill: var(--chart-anomalous); background: var(--chart-anomalous); }
+.threshold-line { stroke: #7958b8; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.high-line { stroke: #b36d32; stroke-width: 1.5; stroke-dasharray: 2 4; }
+.selection-line { stroke: #164e89; stroke-width: 1.8; }.selection-point { fill: #164e89; }
+.compact { display: block; margin-top: 18px; }.compact .histogram { max-height: 265px; }
+.score-explanation { margin-top: 12px; font-size: .77rem; line-height: 1.6; }.selected-caption { color: #194f8e; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; color: var(--muted); font-size: .75rem; }
+.chart-legend span, .composition-legend span, .priority-list li div:first-child span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i, .composition-legend i, .priority-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.threshold-caption i { border-radius: 0; border-top: 2px dashed #7958b8; height: 0; width: 12px; }
+.donut { display: grid; place-items: center; height: 122px; width: 122px; margin: 16px auto; border-radius: 50%;
+  background: conic-gradient(var(--chart-anomalous) var(--anomaly-share), var(--chart-normal) 0); }
+.donut > div { width: 94px; height: 94px; border-radius: 50%; background: white; display: grid; place-content: center; text-align: center; }
+.donut strong { font-size: 1.52rem; line-height: 1.1; }
+.donut span { color: var(--muted); font-size: .69rem; margin-top: 4px; }
+.composition-legend { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; font-size: .75rem; color: var(--muted); }
+.composition-legend strong { color: var(--ink); }
+.priority-list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 13px; }
+.priority-list li div:first-child { display: flex; justify-content: space-between; gap: 8px; font-size: .81rem; margin-bottom: 6px; }
+.priority-track { height: 7px; background: #edf1f5; border-radius: 5px; overflow: hidden; }
+.priority-track span { height: 100%; display: block; border-radius: inherit; }
+.high { background: #d55a62; } .medium { background: #e7a23e; } .low { background: #6199e8; }
+@media (max-width: 1000px) { .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chart-card:first-child { grid-column: 1 / -1; } .histogram { max-height: 218px; } }
+@media (max-width: 580px) { .charts { grid-template-columns: minmax(0, 1fr); } }

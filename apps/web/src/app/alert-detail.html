@@ -1,0 +1,24 @@
+<aside class="panel detail" aria-labelledby="detail-title">
+  <header><h2 id="detail-title">Detalle de alerta</h2><span class="section-tag">VENTANA</span></header>
+  @if (alert(); as row) {
+    <div class="identity">
+      <div class="person-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/></svg></div>
+      <div><h3>{{ row.worker }}</h3><p>Trabajador sintético</p></div>
+      <span [class]="'badge badge-' + row.priority">{{ priorities[row.priority] }}</span>
+    </div>
+    <p class="alert-identifier"><span>Identificador</span><code>{{ row.id }}</code></p>
+    <dl class="summary">
+      <div><dt>Puntuación</dt><dd class="numeric" [attr.title]="row.score">{{ formatScore(row.score) }}</dd></div>
+      <div><dt>Estado</dt><dd>{{ statuses[row.status] }}</dd></div>
+      <div class="window"><dt>Ventana · Lima (UTC−05:00)</dt><dd>{{ formatDay(row.start) }} · {{ formatTime(row.start) }}–{{ formatTime(row.end) }}</dd>
+        @if (formatDay(row.start) !== formatDay(row.end)) { <small>Fin: {{ formatDay(row.end) }}</small> }</div>
+    </dl>
+    <section class="explanation"><h4>Actividad observada</h4><p>{{ row.explanation }}</p></section>
+    <h4>Características de la ventana</h4>
+    <dl class="facts">
+      @for (fact of facts(); track fact.label) { <div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div> }
+    </dl>
+  } @else {
+    <p class="empty">Selecciona una alerta de la lista para consultar su ventana y las características registradas.</p>
+  }
+</aside>

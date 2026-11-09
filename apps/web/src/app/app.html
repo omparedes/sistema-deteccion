@@ -1,0 +1,107 @@
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 6v5.4c0 4.4-3.3 7.5-8 10.1-4.7-2.6-8-5.7-8-10.1V6z"/><path d="M7.5 12h2l1.4-2.7 1.8 5.4 1.4-2.7h2.4"/></svg></div>
+      <div><strong>Observatorio</strong><span>Detección de anomalías</span></div>
+    </div>
+    <div class="source-chip"><span aria-hidden="true"></span> {{ state.active() === 'monitor' ? 'Snapshot local' : state.active() === 'lab' ? 'Inferencia local' : 'Centro de demostración' }}</div>
+  </div>
+</header>
+
+<main class="shell dashboard" aria-labelledby="dashboard-title">
+  <div class="intro">
+    <div><p class="eyebrow">PROTOTIPO DE INVESTIGACIÓN</p><h1 id="dashboard-title">{{ sectionTitle() }}</h1>
+      <p class="intro-copy">Resultados de Isolation Forest sobre actividad sintética. Una anomalía requiere revisión y no confirma una fuga.</p></div>
+    @if (snapshot(); as data) {
+      <div class="period"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16"/></svg>
+        <div><small>PERÍODO EVALUADO · LIMA</small><strong>{{ formatDay(data.period.start) }} – {{ formatDay(data.period.end) }}</strong></div></div>
+    }
+  </div>
+
+  @if (snapshot(); as data) {
+    <nav class="section-nav" aria-label="Secciones principales">
+      @for (section of sections; track section.id) { <button [attr.aria-current]="state.active() === section.id ? 'page' : null" (click)="state.active.set(section.id)"><span aria-hidden="true">{{ section.icon }}</span>{{ section.label }}</button> }
+    </nav>
+    @if (state.tour()) {
+      <div class="tour-bar"><strong>Recorrido {{ state.tour() }} min · {{ state.tourIndex() + 1 }}/{{ state.tourSteps().length }}</strong><p>{{ state.tourSteps()[state.tourIndex()].text }}</p>
+        <button (click)="state.moveTour(-1)" [disabled]="state.tourIndex() === 0">Anterior</button><button (click)="state.moveTour(1)" [disabled]="state.tourIndex() === state.tourSteps().length - 1">Siguiente</button><button (click)="state.tour.set(null)">Finalizar recorrido</button></div>
+    }
+    <div [hidden]="state.active() !== 'monitor'">
+    <section class="metrics" aria-label="Indicadores generales">
+      <article class="panel metric"><div class="metric-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg></div>
+        <div><p>Ventanas generadas</p><strong>{{ formatNumber(data.windowCount) }}</strong><small>Ventanas históricas de 60 minutos</small></div></article>
+      <article class="panel metric"><div class="metric-icon violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l4-5 3 2 5-6"/></svg></div>
+        <div><p>Predicciones de prueba</p><strong>{{ formatNumber(data.predictions.length) }}</strong><small>Solo conjunto de prueba</small></div></article>
+      <article class="panel metric"><div class="metric-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 5-2 6-2 8h16c0-2-2-3-2-8m-8 11a2 2 0 0 0 4 0"/></svg></div>
+        <div><p>Alertas generadas</p><strong>{{ formatNumber(data.alerts.length) }}</strong><small>{{ statusCounts().open }} abiertas · {{ statusCounts().reviewing }} en revisión · {{ statusCounts().closed }} cerradas</small></div></article>
+      <article class="panel metric"><div class="metric-icon teal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M11 7 6 16m7-9 5 9M7 18h10"/></svg></div>
+        <div><p>Modelo seleccionado</p><strong class="model-name">{{ data.model.name }}</strong><small>Corrida verificada · {{ data.run }}</small></div></article>
+    </section>
+
+    <app-dashboard-charts [predictions]="data.predictions" [alerts]="data.alerts" [threshold]="data.model.threshold" [selectedScore]="selectedAlert()?.score ?? null" scoreLabel="Alerta seleccionada" />
+
+    <section class="worklist" aria-labelledby="alerts-title">
+      <article class="panel list-panel">
+        <div class="list-header"><div><h2 id="alerts-title">Registro de alertas</h2><p>Busca y selecciona una alerta para examinar su ventana.</p></div>
+          <span class="result-count" aria-live="polite">{{ visibleAlerts().length }} de {{ data.alerts.length }}</span></div>
+        <div class="filters">
+          <label class="search">Buscar alerta
+            <span class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+              <input #search type="search" placeholder="ID, trabajador o actividad" [value]="query()" (input)="query.set(search.value)"></span></label>
+          <div class="filter"><label for="priority-filter">Prioridad</label><select id="priority-filter" #priorityFilter [value]="priority()" (change)="setPriority(priorityFilter.value)">
+            <option value="">Todas</option>@for (key of priorityKeys; track key) { <option [value]="key">{{ priorities[key] }}</option> }
+          </select></div>
+          <div class="filter"><label for="status-filter">Estado</label><select id="status-filter" #statusFilter [value]="status()" (change)="setStatus(statusFilter.value)">
+            <option value="">Todos</option>@for (key of statusKeys; track key) { <option [value]="key">{{ statuses[key] }}</option> }
+          </select></div>
+          <button class="reset" type="button" (click)="clearFilters()" [disabled]="!query() && !priority() && !status()">Limpiar</button>
+        </div>
+
+        <div class="table-scroll" tabindex="0" aria-label="Tabla desplazable de alertas">
+          <table>
+            <thead><tr><th scope="col">Identificador</th><th scope="col">Trabajador</th><th scope="col">Fecha y hora</th>
+              <th scope="col">Puntuación</th><th scope="col">Prioridad</th><th scope="col">Estado</th><th scope="col">Actividad resumida</th></tr></thead>
+            <tbody>
+              @for (alert of visibleAlerts(); track alert.id) {
+                <tr [class.selected]="selectedAlert()?.id === alert.id" (click)="selectedId.set(alert.id)">
+                  <td><button type="button" class="alert-link" (click)="selectedId.set(alert.id); $event.stopPropagation()" [attr.title]="alert.id" [attr.aria-label]="'Ver alerta ' + alert.id"
+                              [attr.aria-pressed]="selectedAlert()?.id === alert.id">{{ alert.id.slice(0, 8) }}<span aria-hidden="true">…</span></button></td>
+                  <td class="worker">{{ alert.worker }}</td>
+                  <td class="when"><time [attr.datetime]="alert.start">{{ formatDay(alert.start) }}<small>{{ formatTime(alert.start) }}</small></time></td>
+                  <td class="numeric" [attr.title]="alert.score">{{ formatScore(alert.score) }}</td>
+                  <td><span [class]="'badge badge-' + alert.priority">{{ priorities[alert.priority] }}</span></td>
+                  <td><span [class]="'badge badge-' + alert.status">{{ statuses[alert.status] }}</span></td>
+                  <td class="activity">{{ alert.facts.operation_count }} operaciones · {{ alert.facts.off_hours_count }} fuera de horario</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="7" class="empty-results">Ninguna alerta coincide con la búsqueda y los filtros.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">Fecha y hora en Lima (UTC−05:00) <span>Orden por puntuación descendente</span></div>
+      </article>
+      <div><app-alert-detail [alert]="selectedAlert()" />
+        @if (selectedAlert(); as alert) { <button class="context-action" (click)="state.showTrace(alert.id)">Ver trazabilidad de {{ alert.worker }}</button> }
+      </div>
+    </section>
+    </div>
+
+    <section [hidden]="state.active() !== 'lab'" aria-label="Laboratorio de IA">
+      <app-laboratory />
+      <app-dashboard-charts [compact]="true" [predictions]="data.predictions" [alerts]="data.alerts" [threshold]="data.model.threshold" [selectedScore]="state.latest()?.score ?? null" scoreLabel="Última simulación" />
+    </section>
+    <section [hidden]="state.active() !== 'trace'" aria-label="Trazabilidad"><app-trace-view [alerts]="data.alerts" /></section>
+    <section [hidden]="state.active() !== 'compare'" aria-label="Comparador"><app-activity-comparison /></section>
+    <section [hidden]="state.active() !== 'evaluation'" aria-label="Modelo y evaluación"><app-model-evaluation /></section>
+    <section [hidden]="state.active() !== 'evidence'" aria-label="Evidencias y capacitación"><app-evidence-center [alerts]="data.alerts" /></section>
+
+    <footer class="page-footer"><span>Datos sintéticos {{ data.dataset }} · {{ data.run }}</span><span>Resultados históricos de la demostración</span></footer>
+  } @else if (failed()) {
+    <section class="panel load-state" role="alert"><h2>No se pudo cargar el snapshot</h2>
+      <p>Comprueba que dashboard-snapshot.json está en apps/web/public y que Angular está ejecutándose desde el clon.</p>
+      <button type="button" class="reset" (click)="load()">Reintentar</button></section>
+  } @else {
+    <p class="panel load-state" role="status">Cargando el snapshot de demostración…</p>
+  }
+</main>

@@ -1,65 +1,71 @@
-# Prototipo académico de detección de posibles fugas de información
+# Sistema de detección y alerta de posibles fugas de información mediante Isolation Forest
 
-Proyecto de investigación sobre preparación y análisis de actividades informáticas mediante Isolation Forest en trabajo remoto en Lima. **Caso de estudio real; eventos de desarrollo sintéticos y validación empresarial final pendiente.** No es software comercial ni prueba de fugas confirmadas.
+Prototipo de investigación para estudiar actividades de trabajo remoto en Lima. Agrupa operaciones de distintas fuentes en ventanas de una hora y señala actividad atípica para revisión. Los datos son sintéticos y una anomalía no confirma una fuga.
 
-Este repositorio incluye **código y scripts del Sprint 1**, contratos, pruebas, documentación académica y demostraciones offline. También incluye los datos sintéticos de desarrollo y sus salidas locales revisadas. No contiene credenciales, certificados privados, etiquetas reservadas ni auditorías internas. El código avanzado existente de P18/P15 permanece incompleto y congelado; publicarlo no implica validarlo ni autorizar su ejecución.
+## Arquitectura
 
-## Documentación
+```text
+CSV sintéticos → ingesta → normalización → 11 características por ventana
+                                              ↓
+                                 Isolation Forest → alertas
+                                              ↓
+                            FastAPI + recursos históricos → Angular
+```
 
-- [Alcance](docs/proyecto/PROTOTYPE-ACADEMIC-SCOPE.md), [doce historias y 81 SP previstos](docs/proyecto/PRODUCT-BACKLOG-PRELIMINAR.md), [mapa de sprints](docs/proyecto/SPRINTS.md).
-- [Informe del Sprint 1](docs/sprint-01/SPRINT-01-ACADEMIC-REPORT.md), [evidencias](docs/sprint-01/EVIDENCIAS.md) y [pendientes de aceptación](docs/sprint-01/PENDIENTES-ACADEMICOS.md).
-- **[Base de datos: tablas, relaciones y cómo se almacena la información](docs/sprint-01/BASE-DATOS.md)**.
-- [Guía de estudio y preguntas del profesor](docs/capacitacion/GUIA-ESTUDIO.md), [guion de diez minutos](docs/exposicion/SPRINT-01-DEMO-10MIN.md).
+FastAPI ejecuta inferencias nuevas con el modelo entrenado. Angular muestra los resultados históricos de `run-02`, la trazabilidad y las simulaciones locales. El flujo de persistencia PostgreSQL se verificó por separado. La demostración usa archivos del clon y las simulaciones se mantienen en memoria.
 
-## Código incluido
-
-| Carpeta | Contenido |
+| Ruta | Contenido |
 |---|---|
-| apps/api | FastAPI: endpoint básico /health; no API completa de detección |
-| services/data_pipeline | Adaptadores HU01, normalización HU02, características HU03 y persistencia Psycopg |
-| scripts/datasets | Generador sintético existente, sin incluir datasets completos |
-| scripts/db | Migraciones, verificaciones y reversión; [estado y precauciones](scripts/db/README.md) |
-| packages/contracts | Contratos JSON de eventos normalizados y ventanas |
-| tests | Pruebas unitarias y de integración opt-in existentes |
+| `apps/web` | Angular, TypeScript, recursos de monitoreo y evidencias |
+| `apps/api` | FastAPI y dependencias para ejecución local |
+| `services/data_pipeline` | Ingesta, normalización y características de los eventos |
+| `services/detection` | Entrenamiento, evaluación, inferencia y alertas |
+| `scripts` | Herramientas de procesamiento, inicio y persistencia |
+| `packages/contracts` | Contratos JSON de eventos y ventanas |
+| `data` | Datos sintéticos y salidas históricas de la primera entrega |
+| `demo` | Modelo, recursos verificados, visor y notebooks |
+| `docs`, `tests` | Guías, evidencia técnica y comprobaciones |
 
-Los directorios de componentes futuros pueden contener solo puntos de extensión o README; no indican funcionalidades implementadas de otros sprints.
+## Empezar en Windows
 
-## Demostraciones sin base de datos
+Usa Git, PowerShell, **Python 3.13.9**, **Node.js 24.15.0** con npm y Edge o Chrome. Estas versiones corresponden al entorno de referencia. Sigue la [guía de instalación y resolución de problemas](docs/entrega/INICIO-WINDOWS.md).
 
-**Visor:** abrir `demo/visor/index.html` directamente en navegador. Alternativa opcional desde esta raíz:
-
-```bash
-python -m http.server 8765 --bind 127.0.0.1 --directory demo/visor
+```powershell
+git clone https://github.com/omparedes/sistema-deteccion.git
+Set-Location sistema-deteccion
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r apps/api/requirements-demo.txt
+npm.cmd --prefix apps/web ci
 ```
 
-Abrir http://127.0.0.1:8765/ y detener con Ctrl+C. Servir solo esa carpeta. Muestra resultados previos, no procesamiento en vivo.
+Inicia la API desde la raíz del clon.
 
-**Notebook:** [Sprint_01_Demostracion.ipynb](demo/notebook/Sprint_01_Demostracion.ipynb), con VS Code/Jupyter y kernel Python 3.11+ compatible; [instrucciones](demo/notebook/README.md). Es una reproducción pedagógica con [muestras pequeñas](demo/muestras/manifest.json), no una ejecución del pipeline completo. Sigue siendo independiente de Supabase aunque el código funcional ahora se comparta.
-
-## Estudiar y ejecutar el pipeline local
-
-Usar Python 3.12 compatible y un entorno virtual propio. [Guía del paquete](services/data_pipeline/README.md) y archivos requirements declaran las dependencias. Los ejemplos de conexión en [.env.example](.env.example) son ficticios. Para persistencia se requieren credenciales propias, certificado CA, TLS verify-full, esquema y permisos revisados: clonar no concede acceso a Supabase ni aplica SQL.
-
-Para usar la CLI, instalar las dependencias declaradas en un entorno virtual propio (`python -m pip install -r services/data_pipeline/requirements.txt`). La CLI importa Psycopg aunque el comando inspect no conecte a la base. El visor y el notebook pedagógico no requieren esa dependencia.
-
-Lectura segura de las 27 muestras compartidas, desde esta raíz y con ese entorno activado:
-
-```bash
-python -B -m services.data_pipeline.cli inspect --input demo/muestras --batch-size 500
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn apps.api.app.main:app --host 127.0.0.1 --port 8007 --no-access-log
 ```
 
-Para recrear el conjunto sintético original, el generador existente admite:
+En otra terminal, desde la raíz del mismo clon, inicia Angular.
 
-```bash
-python -B scripts/datasets/generate_raw.py --rows 20000 --seed 20261011 --out data/generated/v2
+```powershell
+npm.cmd --prefix apps/web start -- --host 127.0.0.1 --port 4207
 ```
 
-No ejecutar el generador sobre un directorio con datos que se deban conservar. Los datos sintéticos compartibles están en [data](data/README.md). Las etiquetas de evaluación reservadas y data/private siguen excluidos de Git; no se usan etiquetas para el procesamiento operativo ni las características.
+Abre el [dashboard local](http://127.0.0.1:4207). En **Laboratorio de detección**, ejecuta los escenarios habitual, inusual y de alto volumen. Las puntuaciones esperadas son 0,372284, 0,717799 y 0,846314, respectivamente. **Trazabilidad de actividades** permite seguir los doce eventos asociados a la alerta de EMP009. **Evidencias y capacitación** contiene fichas, capturas y recorridos guiados. Consulta la [guía de uso](docs/entrega/GUIA-INTEGRANTES.md).
 
-Pruebas: revisar sus dependencias y tipos en tests. Las integraciones de base son opt-in y **no deben activarse para una exposición**; requieren entorno y autorización propios. No se promete nueva validación funcional por el hecho de publicar el código.
+## Entrenamiento, evaluación y pruebas
 
-## Resultados anteriores y limitaciones
+El modelo oficial está en [demo/hu07](demo/hu07) y usa 200 árboles, `max_samples=512`, `contamination=0.05` y semilla 42. La [guía del motor](services/detection/README.md) explica cómo ajustar las dos configuraciones oficiales con ventanas publicadas, generar alertas e inferir con el artefacto seleccionado. La [guía del pipeline](services/data_pipeline/README.md) describe el procesamiento de los CSV.
 
-20,000 RAW; 19,642 canónicos; 358 duplicados; 19,264 válidos; 378 cuarentenas; 25 trabajadores ficticios; 2,102 ventanas completas de once características. Particiones: 1,334 entrenamiento, 487 validación y 281 prueba.
+Los [notebooks](demo/notebook/README.md) recorren la preparación de datos y el experimento. La evaluación supervisada exacta requiere la referencia sintética reservada. El clon permite reproducir entrenamiento e inferencia, contrastar predicciones congeladas y consultar las métricas agregadas. La [guía de pruebas](docs/entrega/PRUEBAS-LOCALES.md) incluye los comandos para Python, Angular y el navegador.
 
-Diez tablas y una vista activa. No hay modelo entrenado, predicciones ni alertas. P18 integral FAIL / P15 integral PARTIAL; 0011 preparada pero NO aplicada. No ejecutar migraciones por glob ni scripts de reversión casualmente. Aceptación académica pendiente. Sin inicio del Sprint 2.
+## Resultados y estado
+
+| Etapa | Resultados |
+|---|---|
+| HU01–HU03 | 20.000 RAW sintéticos, 19.264 eventos válidos, 378 en cuarentena, 358 duplicados y 2.102 ventanas. Particiones de 1.334, 487 y 281 ventanas. |
+| HU04–HU06 | 281 predicciones y 21 alertas. Precision 19,05 %, Recall 66,67 % y F1 29,63 % en prueba. Persistencia verificada previamente. |
+| Adelanto de HU07 | Seis secciones y catorce funciones demostrativas. Aceptación académica formal pendiente. |
+
+La prueba sintética contiene seis ventanas positivas y el modelo recuperó cuatro. Las prioridades ayudan a revisar alertas. La validación con actividad empresarial observada sigue pendiente. HU08 y HU09 quedan fuera de la implementación actual.
+
+Consulta los informes de [Sprint 1](docs/sprint-01/SPRINT-01-ACADEMIC-REPORT.md), [Sprint 2](docs/sprint-02/SPRINT-02.md) y [HU07](docs/sprint-03/HU07-ADELANTO.md), el [backlog](docs/proyecto/PRODUCT-BACKLOG-PRELIMINAR.md) y las [evidencias visuales](apps/web/public/evidence).
