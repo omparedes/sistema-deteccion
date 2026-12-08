@@ -26,6 +26,89 @@ Riesgos: un cruce incompleto con la referencia invalidaría las métricas; por e
 - Evaluar solo el modelo elegido en las 281 ventanas del 26 al 30 de septiembre. Abrir el conjunto de referencia de prueba para métricas después de la selección. Informar los conteos `TN`, `FP`, `FN`, `TP`, precisión, recall y F1 con su cobertura. Si un denominador es cero, reportar la métrica como no definida. Sin referencia, informar tasas y resumen de puntuaciones.
 - Para alertas, la prioridad es alta si `puntuación - umbral ≥ 0,10`, media si `≥ 0,05` y baja en las demás anomalías. La descripción usa valores observados del vector. Las prioridades expresan distancia al umbral de este prototipo. Una alerta indica actividad atípica que requiere revisión.
 
+## Cálculo de la puntuación y de los resultados
+
+### De los eventos al vector de entrada
+
+La unidad de análisis es una ventana de 60 minutos por trabajador sintético, con intervalo $[inicio, fin)$. Se agrupan los eventos normalizados válidos en horas UTC y se omiten las ventanas vacías. Para cada ventana, $n$ es el número de eventos, $M$ los minutos de exposición, $b_i$ el tamaño en bytes asociado al evento $i$, $H$ el número de eventos fuera del horario del trabajador en Lima (incluidos los fines de semana) y $K$ el número de eventos con destino nulo, vacío o compuesto solo por espacios. El modelo recibe ventanas completas con cobertura cerrada, por lo que en esta corrida $M=60$. [Extracción y orden de las características](../../services/data_pipeline/features.py)
+
+| Característica | Cálculo por ventana |
+|---|---|
+| `operation_count` | $n$ |
+| `total_bytes` | $\sum_{i=1}^{n} b_i$, suma de tamaños asociados a las operaciones |
+| `operations_per_hour` | $60n/M$ |
+| `off_hours_count` | $H$ |
+| `off_hours_ratio` | $H/n$ |
+| `distinct_destination_count` | Número de valores distintos entre los destinos registrados |
+| `missing_destination_count` | $K$ |
+| `missing_destination_ratio` | $K/n$ |
+| `download_count` | Número de operaciones `file_download` |
+| `upload_count` | Número de operaciones `web_upload` |
+| `usb_copy_count` | Número de operaciones `usb_copy` |
+
+Se utiliza un bosque global entrenado con las 1.334 ventanas de entrenamiento. Recibe los once valores en el orden de la tabla, sin escalado adicional. La configuración seleccionada usa $T=200$ árboles y una submuestra de $\psi=512$ ventanas por árbol, con semilla 42. Las etiquetas sintéticas reservadas se usan únicamente para evaluar las predicciones en validación y prueba. [Preparación de la matriz y ajuste](../../services/detection/model.py)
+
+### Puntuación de Isolation Forest
+
+En cada nodo se elige una característica y se establece un corte aleatorio entre su mínimo y máximo en ese nodo. Una ventana se compara con esos cortes hasta llegar a una hoja. Para el árbol $t$, $d_t(x)$ cuenta los cortes recorridos por la ventana $x$ y $m_t(x)$ cuenta las muestras de entrenamiento que llegaron a esa hoja. La longitud corregida del recorrido es $h_t(x)=d_t(x)+c(m_t(x))$. La función $c$ estima las divisiones adicionales a partir del tamaño de la hoja. En scikit-learn 1.6.1 se calcula así, con $\ln$ como logaritmo natural y $\gamma\approx0.5772156649$ como constante de Euler–Mascheroni. [Liu, Ting y Zhou (2008), *Isolation Forest*](https://doi.org/10.1109/ICDM.2008.17) · [Implementación de scikit-learn 1.6.1](https://github.com/scikit-learn/scikit-learn/blob/1.6.1/sklearn/ensemble/_iforest.py#L582-L614)
+
+$$
+c(m)=\begin{cases}
+0 & m\leq 1 \\
+1 & m=2 \\
+2[\ln(m-1)+\gamma]-\dfrac{2(m-1)}{m} & m>2
+\end{cases}
+$$
+
+El modelo promedia las longitudes corregidas de los $T$ árboles y normaliza ese promedio con $c(\psi)$, calculado a partir del tamaño de la submuestra de cada árbol. Una menor longitud promedio produce una mayor puntuación de atipicidad. El signo negativo convierte el valor que devuelve `score_samples` en la puntuación que muestra el sistema. [Cálculo en scikit-learn 1.6.1](https://github.com/scikit-learn/scikit-learn/blob/1.6.1/sklearn/ensemble/_iforest.py#L493-L576) · [Inferencia del prototipo](../../services/detection/model.py)
+
+$$
+\bar h(x)=\frac{1}{T}\sum_{t=1}^{T} h_t(x),\qquad
+s(x)=2^{-\bar h(x)/c(\psi)}=-\operatorname{score\_samples}(x)
+$$
+
+### Umbral, decisión y prioridad
+
+Con `contamination=0.05`, scikit-learn calcula `offset_` como el percentil 5 de los valores de `score_samples` de **entrenamiento**. Su negativo es el umbral en la escala que muestra el sistema. El modelo base, con `contamination='auto'`, usa directamente $\tau=0.5$. El umbral de la configuración seleccionada se conserva al evaluar validación y prueba. El parámetro `0.05` fija el corte en entrenamiento y la tasa observada puede variar en cada partición. [Cálculo de `offset_` en scikit-learn 1.6.1](https://github.com/scikit-learn/scikit-learn/blob/1.6.1/sklearn/ensemble/_iforest.py#L337-L348) · [Metadatos del modelo seleccionado](../../demo/hu07/report.json)
+
+Para reproducir el corte, se ordenan los 1.334 valores de `score_samples` de menor a mayor. La posición del percentil, contando desde cero, es $(1334-1)\times0.05=66.65$. Se interpola entre los valores de los índices 66 y 67, aproximadamente $-0.5540531424445408$ y $-0.5537014289940616$, con pesos $0.35$ y $0.65$. Al invertir el signo del resultado se obtiene el umbral que usa el prototipo.
+
+$$
+\tau=-\texttt{offset\_}=0.5538245287017294,\qquad
+\hat y(x)=\begin{cases}
+1 & s(x)>\tau \quad\text{(anómala)} \\
+0 & s(x)\leq\tau \quad\text{(normal)}
+\end{cases}
+$$
+
+Para una ventana anómala, la prioridad depende del margen $\Delta=s(x)-\tau$. Es **baja** si $0<\Delta<0.05$, **media** si $0.05\leq\Delta<0.10$ y **alta** si $\Delta\geq 0.10$. La puntuación es un índice de atipicidad y la prioridad orienta la revisión de la actividad. [Generación de alertas](../../services/detection/alerts.py)
+
+### Ejemplo reproducido con una ventana sintética de prueba
+
+Para **EMP009**, el 28 de septiembre de 2026 de 01:00 a 02:00 UTC (27 de septiembre, de 20:00 a 21:00 en Lima), los once valores en el orden de la tabla son $x=(12, 213116071, 12, 12, 1, 1, 1, 1/12, 0, 12, 0)$. Por ejemplo, la frecuencia es $60\times12/60=12$ operaciones por hora y la proporción fuera de horario es $12/12=1$.
+
+Al recorrer el modelo guardado, el primer árbol llega a una hoja de una muestra en 3 cortes, así que $h_1=3+c(1)=3$. El segundo llega a otra hoja de una muestra en 7 cortes, así que $h_2=7$. La suma de las longitudes corregidas de los 200 árboles es aproximadamente $1491.445295$. De ahí se obtiene $\bar h(x)\approx1491.445295/200=7.45722648$ y $c(512)\approx11.63107676$.
+
+$$
+s(x)\approx2^{-7.45722648/11.63107676}=0.64120310,\qquad
+\Delta\approx0.64120310-0.55382453=0.08737857
+$$
+
+La puntuación supera el umbral y el margen está entre 0,05 y 0,10, por lo que la ventana genera una alerta de prioridad media. El sistema aplica los cortes con la precisión del cálculo y redondea los valores al mostrarlos. [Artefacto del bosque ajustado](../../demo/hu07/alternativa.joblib) · [Ventanas sintéticas V2](../../data/processed/f4-a/run-03/windows.jsonl)
+
+### De las predicciones a las métricas de prueba
+
+La referencia experimental marca como positiva una ventana con al menos un evento válido etiquetado como riesgo inyectado. Se cruza esa referencia con la decisión $\hat y(x)$ y se cuentan los verdaderos positivos ($TP$), falsos positivos ($FP$), falsos negativos ($FN$) y verdaderos negativos ($TN$). En las 281 ventanas de prueba se obtuvieron $TP=4$, $FP=17$, $FN=2$ y $TN=258$. [Cálculo de métricas](../../services/detection/evaluation.py)
+
+| Resultado | Fórmula | Sustitución en prueba |
+|---|---|---|
+| Tasa de alertas | $(TP+FP)/(TP+FP+FN+TN)$ | $21/281=7.47\%$ |
+| Precisión | $TP/(TP+FP)$ | $4/21=19.05\%$ |
+| Sensibilidad (*recall*) | $TP/(TP+FN)$ | $4/6=66.67\%$ |
+| F1 | $2TP/(2TP+FP+FN)$ | $8/27=29.63\%$ |
+
+Los porcentajes se redondean a dos decimales. La alternativa se eligió antes de evaluar la prueba, por su F1 de validación de 33,33 % frente al 24,24 % de la base. Las métricas miden la recuperación de anomalías con referencia sintética en este experimento.
+
 ## Resultados verificados con V2
 
 El manifiesto HU03, la matriz y `windows.jsonl` corresponden a la corrida `f4-a/run-03`. Se cotejaron los 2.102 vectores del JSONL con el CSV, fila por fila. La huella de los normalizados de `f3-a/run-05` coincide con la declarada por HU03. El informe de calidad de HU02 registra 20.000 ocurrencias RAW, 19.264 eventos válidos, 378 cuarentenas y 358 duplicados. HU03 registra 25 trabajadores sintéticos y 2.102 ventanas con once variables, distribuidas en 1.334 de entrenamiento, 487 de validación y 281 de prueba.
